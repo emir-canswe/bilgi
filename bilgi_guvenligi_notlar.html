@@ -1,0 +1,989 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bilgi Güvenliği — Final Çalışma Notları</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Syne:wght@400;700;800&family=Inter:wght@300;400;500;600&display=swap');
+
+  :root {
+    --bg: #0d0f14;
+    --bg2: #13161e;
+    --bg3: #1a1e2a;
+    --border: #2a2f3d;
+    --accent: #4f8ef7;
+    --accent2: #f7c94f;
+    --accent3: #4ff7a0;
+    --accent4: #f74f7a;
+    --accent5: #b44ff7;
+    --text: #e2e6f0;
+    --text2: #8b93a8;
+    --mono: 'JetBrains Mono', monospace;
+    --sans: 'Inter', sans-serif;
+    --display: 'Syne', sans-serif;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 14px;
+    line-height: 1.7;
+  }
+
+  /* HEADER */
+  .header {
+    background: linear-gradient(135deg, #0d0f14 0%, #1a1e2a 50%, #0d0f14 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 40px 60px;
+    position: relative;
+    overflow: hidden;
+  }
+  .header::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: -10%;
+    width: 400px;
+    height: 400px;
+    background: radial-gradient(circle, rgba(79,142,247,0.08) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .header h1 {
+    font-family: var(--display);
+    font-size: 32px;
+    font-weight: 800;
+    color: var(--accent);
+    letter-spacing: -0.5px;
+  }
+  .header p { color: var(--text2); margin-top: 6px; font-size: 13px; }
+  .badge {
+    display: inline-block;
+    background: rgba(247,201,79,0.15);
+    color: var(--accent2);
+    border: 1px solid rgba(247,201,79,0.3);
+    border-radius: 4px;
+    padding: 2px 10px;
+    font-size: 11px;
+    font-family: var(--mono);
+    margin-top: 12px;
+  }
+
+  /* LAYOUT */
+  .container { max-width: 1100px; margin: 0 auto; padding: 40px 40px; }
+
+  /* SECTION */
+  .section {
+    margin-bottom: 50px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+  .section-header {
+    padding: 16px 24px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    border-bottom: 1px solid var(--border);
+  }
+  .section-num {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text2);
+    background: var(--bg3);
+    padding: 2px 8px;
+    border-radius: 4px;
+  }
+  .section-title {
+    font-family: var(--display);
+    font-size: 18px;
+    font-weight: 700;
+  }
+  .section-body { padding: 24px; background: var(--bg2); }
+
+  /* COLOR VARIANTS */
+  .s-blue .section-header { background: rgba(79,142,247,0.08); }
+  .s-blue .section-title { color: var(--accent); }
+  .s-yellow .section-header { background: rgba(247,201,79,0.08); }
+  .s-yellow .section-title { color: var(--accent2); }
+  .s-green .section-header { background: rgba(79,247,160,0.08); }
+  .s-green .section-title { color: var(--accent3); }
+  .s-red .section-header { background: rgba(247,79,122,0.08); }
+  .s-red .section-title { color: var(--accent4); }
+  .s-purple .section-header { background: rgba(180,79,247,0.08); }
+  .s-purple .section-title { color: var(--accent5); }
+
+  /* CALLOUT */
+  .callout {
+    border-radius: 8px;
+    padding: 14px 18px;
+    margin: 14px 0;
+    font-size: 13px;
+    border-left: 3px solid;
+  }
+  .callout-blue { background: rgba(79,142,247,0.08); border-color: var(--accent); }
+  .callout-yellow { background: rgba(247,201,79,0.08); border-color: var(--accent2); }
+  .callout-green { background: rgba(79,247,160,0.08); border-color: var(--accent3); }
+  .callout-red { background: rgba(247,79,122,0.08); border-color: var(--accent4); }
+  .callout strong { font-weight: 600; }
+
+  /* MATH BLOCK */
+  .math {
+    font-family: var(--mono);
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px 18px;
+    margin: 12px 0;
+    font-size: 13px;
+    color: var(--accent3);
+    line-height: 2;
+  }
+
+  /* STEP BOX */
+  .steps { margin: 14px 0; }
+  .step {
+    display: flex;
+    gap: 14px;
+    margin-bottom: 10px;
+    align-items: flex-start;
+  }
+  .step-num {
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 700;
+    background: var(--accent);
+    color: #0d0f14;
+    min-width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: 1px;
+    flex-shrink: 0;
+  }
+  .step-num.yellow { background: var(--accent2); }
+  .step-num.green { background: var(--accent3); }
+  .step-num.red { background: var(--accent4); }
+  .step-num.purple { background: var(--accent5); }
+  .step-content { flex: 1; }
+  .step-content code {
+    font-family: var(--mono);
+    background: var(--bg3);
+    padding: 1px 6px;
+    border-radius: 3px;
+    font-size: 12px;
+    color: var(--accent2);
+  }
+
+  /* FLOW DIAGRAM */
+  .flow {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    margin: 20px 0;
+  }
+  .flow-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .flow-box {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 18px;
+    font-family: var(--mono);
+    font-size: 12px;
+    text-align: center;
+    min-width: 120px;
+  }
+  .flow-box.blue { border-color: var(--accent); color: var(--accent); background: rgba(79,142,247,0.08); }
+  .flow-box.yellow { border-color: var(--accent2); color: var(--accent2); background: rgba(247,201,79,0.08); }
+  .flow-box.green { border-color: var(--accent3); color: var(--accent3); background: rgba(79,247,160,0.08); }
+  .flow-box.red { border-color: var(--accent4); color: var(--accent4); background: rgba(247,79,122,0.08); }
+  .flow-box.purple { border-color: var(--accent5); color: var(--accent5); background: rgba(180,79,247,0.08); }
+  .flow-arrow { color: var(--text2); font-size: 18px; }
+  .flow-arrow-down { color: var(--text2); font-size: 20px; line-height: 1; }
+
+  /* TABLE */
+  table { width: 100%; border-collapse: collapse; margin: 14px 0; font-size: 13px; }
+  th {
+    background: var(--bg3);
+    color: var(--text2);
+    font-family: var(--mono);
+    font-size: 11px;
+    padding: 8px 14px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+  td { padding: 8px 14px; border-bottom: 1px solid var(--border); color: var(--text); }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: rgba(255,255,255,0.02); }
+
+  /* GRID */
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 14px 0; }
+  .grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; margin: 14px 0; }
+  @media(max-width:700px) { .grid2, .grid3 { grid-template-columns: 1fr; } }
+
+  .card {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px;
+  }
+  .card-title {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text2);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-bottom: 10px;
+  }
+
+  /* PSEUDO CODE */
+  .pseudo {
+    background: #0a0c10;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px 20px;
+    font-family: var(--mono);
+    font-size: 12px;
+    line-height: 2;
+    margin: 14px 0;
+    white-space: pre;
+    overflow-x: auto;
+  }
+  .pseudo .kw { color: var(--accent); }
+  .pseudo .fn { color: var(--accent2); }
+  .pseudo .cm { color: #4a5568; }
+  .pseudo .num { color: var(--accent3); }
+  .pseudo .str { color: var(--accent4); }
+
+  h3 { font-family: var(--display); font-size: 14px; font-weight: 700; color: var(--text2); text-transform: uppercase; letter-spacing: 0.06em; margin: 20px 0 10px; }
+  h4 { font-family: var(--sans); font-size: 13px; font-weight: 600; color: var(--text); margin: 14px 0 8px; }
+  p { margin: 8px 0; color: var(--text); font-size: 13px; }
+  ul { padding-left: 20px; margin: 8px 0; }
+  li { margin: 4px 0; font-size: 13px; }
+
+  .tag {
+    display: inline-block;
+    font-family: var(--mono);
+    font-size: 10px;
+    padding: 1px 7px;
+    border-radius: 3px;
+    margin-right: 4px;
+  }
+  .tag-exam { background: rgba(247,79,122,0.2); color: var(--accent4); border: 1px solid rgba(247,79,122,0.3); }
+  .tag-formula { background: rgba(79,247,160,0.2); color: var(--accent3); border: 1px solid rgba(79,247,160,0.3); }
+
+  .divider { height: 1px; background: var(--border); margin: 20px 0; }
+
+  /* DES round diagram */
+  .des-round {
+    display: flex;
+    gap: 20px;
+    align-items: flex-start;
+    margin: 16px 0;
+    flex-wrap: wrap;
+  }
+  .des-half {
+    flex: 1;
+    min-width: 200px;
+  }
+  .des-f {
+    background: var(--bg3);
+    border: 2px solid var(--accent);
+    border-radius: 10px;
+    padding: 16px;
+    min-width: 220px;
+  }
+
+  /* AES state matrix */
+  .state-matrix {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 4px;
+    margin: 10px 0;
+    max-width: 220px;
+  }
+  .state-cell {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 8px 4px;
+    text-align: center;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--accent2);
+  }
+  .state-cell.highlight { background: rgba(79,142,247,0.2); border-color: var(--accent); color: var(--accent); }
+
+  .sep { color: var(--text2); margin: 0 6px; }
+
+  .answer-box {
+    background: rgba(79,247,160,0.06);
+    border: 1px solid rgba(79,247,160,0.25);
+    border-radius: 8px;
+    padding: 12px 18px;
+    margin: 12px 0;
+    font-family: var(--mono);
+    font-size: 13px;
+    color: var(--accent3);
+  }
+  .answer-box strong { color: var(--accent3); }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>🔐 Bilgi Güvenliği — Final Notları</h1>
+  <p>COM/BLM 426 · Hap bilgi formatı · Şekilsel anlatım · Örnek çözümler</p>
+  <div class="badge">⚠ SINAV ODAKLI — SADECE ÇIKABİLECEK KONULAR</div>
+</div>
+
+<div class="container">
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<!-- 1. AFFİNE ŞİFRE -->
+<!-- ═══════════════════════════════════════════════════════ -->
+<div class="section s-yellow">
+  <div class="section-header">
+    <span class="section-num">01</span>
+    <span class="section-title">Affine Şifreleme</span>
+    <span class="tag tag-exam">SINAV</span>
+  </div>
+  <div class="section-body">
+
+    <div class="grid2">
+      <div class="card">
+        <div class="card-title">Şifreleme</div>
+        <div class="math">y = (a·x + b) mod 26</div>
+      </div>
+      <div class="card">
+        <div class="card-title">Deşifreleme</div>
+        <div class="math">x = a⁻¹ · (y − b) mod 26</div>
+      </div>
+    </div>
+
+    <div class="callout callout-yellow">
+      <strong>Şart:</strong> gcd(a, 26) = 1 olmalı. Yoksa a'nın tersi bulunamaz. Geçerli a değerleri: 1,3,5,7,9,11,15,17,19,21,23,25 → 12 adet.
+    </div>
+
+    <h3>Harf → Sayı Tablosu</h3>
+    <table>
+      <tr><th>Harf</th><td>A</td><td>B</td><td>C</td><td>D</td><td>E</td><td>F</td><td>G</td><td>H</td><td>I</td><td>J</td><td>K</td><td>L</td><td>M</td></tr>
+      <tr><th>Sayı</th><td>0</td><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td><td>6</td><td>7</td><td>8</td><td>9</td><td>10</td><td>11</td><td>12</td></tr>
+      <tr><th>Harf</th><td>N</td><td>O</td><td>P</td><td>Q</td><td>R</td><td>S</td><td>T</td><td>U</td><td>V</td><td>W</td><td>X</td><td>Y</td><td>Z</td></tr>
+      <tr><th>Sayı</th><td>13</td><td>14</td><td>15</td><td>16</td><td>17</td><td>18</td><td>19</td><td>20</td><td>21</td><td>22</td><td>23</td><td>24</td><td>25</td></tr>
+    </table>
+
+    <div class="divider"></div>
+    <h3>📝 Örnek: anahtar (5,8) ile "HELLO" şifrele</h3>
+    <p>y = (5·x + 8) mod 26</p>
+
+    <div class="steps">
+      <div class="step"><div class="step-num yellow">H</div><div class="step-content">H = 7 → (5×7 + 8) mod 26 = (35+8) mod 26 = 43 mod 26 = <strong>17 → R</strong></div></div>
+      <div class="step"><div class="step-num yellow">E</div><div class="step-content">E = 4 → (5×4 + 8) mod 26 = (20+8) mod 26 = 28 mod 26 = <strong>2 → C</strong></div></div>
+      <div class="step"><div class="step-num yellow">L</div><div class="step-content">L = 11 → (5×11 + 8) mod 26 = (55+8) mod 26 = 63 mod 26 = <strong>11 → L</strong></div></div>
+      <div class="step"><div class="step-num yellow">L</div><div class="step-content">L = 11 → aynı → <strong>11 → L</strong></div></div>
+      <div class="step"><div class="step-num yellow">O</div><div class="step-content">O = 14 → (5×14 + 8) mod 26 = (70+8) mod 26 = 78 mod 26 = <strong>0 → A</strong></div></div>
+    </div>
+
+    <div class="answer-box">ŞİFRELİ: HELLO → <strong>RCLLA</strong></div>
+
+    <div class="divider"></div>
+    <h3>📝 Deşifreleme: a⁻¹ bul</h3>
+    <p>a = 5 için: 5 × ? ≡ 1 mod 26 → 5 × 21 = 105 = 4×26 + 1 → <strong>a⁻¹ = 21</strong></p>
+    <p>Formül: x = 21·(y − 8) mod 26</p>
+
+    <div class="steps">
+      <div class="step"><div class="step-num yellow">R</div><div class="step-content">R = 17 → 21×(17−8) mod 26 = 21×9 mod 26 = 189 mod 26 = 7 → <strong>H</strong></div></div>
+      <div class="step"><div class="step-num yellow">C</div><div class="step-content">C = 2 → 21×(2−8) mod 26 = 21×(−6) mod 26 = −126 mod 26 = −126+5×26 = 4 → <strong>E</strong></div></div>
+      <div class="step"><div class="step-num yellow">L</div><div class="step-content">L = 11 → 21×(11−8) mod 26 = 21×3 mod 26 = 63 mod 26 = 11 → <strong>L</strong></div></div>
+    </div>
+    <div class="answer-box">DEŞİFRELENMİŞ: RCLLA → <strong>HELLO</strong> ✓</div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<!-- 2. DES -->
+<!-- ═══════════════════════════════════════════════════════ -->
+<div class="section s-blue">
+  <div class="section-header">
+    <span class="section-num">02</span>
+    <span class="section-title">DES — 1 Round ve f Fonksiyonu</span>
+    <span class="tag tag-exam">SINAV</span>
+  </div>
+  <div class="section-body">
+
+    <div class="callout callout-blue">
+      <strong>DES özeti:</strong> 64-bit blok, 56-bit anahtar, 16 round. Feistel yapısı. Her round'da sol ve sağ yarı işlenir.
+    </div>
+
+    <h3>1 Round — Genel Yapı</h3>
+    <div class="flow">
+      <div class="flow-row">
+        <div class="flow-box blue">64-bit Girdi</div>
+      </div>
+      <div class="flow-arrow-down">↓</div>
+      <div class="flow-row">
+        <div class="flow-box" style="min-width:80px">IP (İlk Permütasyon)</div>
+      </div>
+      <div class="flow-arrow-down">↓</div>
+      <div class="flow-row">
+        <div class="flow-box yellow" style="min-width:100px">L₀ (32 bit)</div>
+        <div style="color:var(--text2);font-size:22px;padding:0 8px">|</div>
+        <div class="flow-box yellow" style="min-width:100px">R₀ (32 bit)</div>
+      </div>
+      <div class="flow-arrow-down">↓  round i</div>
+      <div style="display:flex;gap:30px;align-items:center;margin:8px 0;flex-wrap:wrap;justify-content:center">
+        <div class="flow-box green" style="min-width:120px;text-align:center">Lᵢ = Rᵢ₋₁</div>
+        <div style="display:flex;flex-direction:column;align-items:center;gap:6px">
+          <div class="flow-box red" style="min-width:200px">Rᵢ = Lᵢ₋₁ ⊕ f(Rᵢ₋₁, Kᵢ)</div>
+        </div>
+      </div>
+      <div class="flow-arrow-down">↓ 16 round sonra</div>
+      <div class="flow-row">
+        <div class="flow-box" style="min-width:80px">IP⁻¹ (Son Permütasyon)</div>
+      </div>
+      <div class="flow-arrow-down">↓</div>
+      <div class="flow-row">
+        <div class="flow-box blue">64-bit Şifreli Çıktı</div>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+    <h3>f Fonksiyonu — İç Yapı (4 Adım)</h3>
+
+    <div class="flow">
+      <div class="flow-row">
+        <div class="flow-box green">Rᵢ₋₁ (32 bit)</div>
+        <div style="color:var(--text2);margin:0 10px">+</div>
+        <div class="flow-box yellow">Kᵢ (48 bit)</div>
+      </div>
+      <div style="display:flex;gap:4px;align-items:flex-start;margin:8px 0;flex-wrap:wrap;justify-content:center">
+        <div style="display:flex;flex-direction:column;align-items:center;gap:4px">
+          <div class="flow-arrow-down">↓</div>
+          <div class="flow-box blue" style="min-width:160px"><strong>1. Expansion E</strong><br><span style="font-size:11px">32 bit → 48 bit</span></div>
+          <div class="flow-arrow-down">↓</div>
+          <div class="flow-box yellow" style="min-width:160px"><strong>2. XOR ile K ekle</strong><br><span style="font-size:11px">48 bit ⊕ 48 bit Kᵢ</span></div>
+          <div class="flow-arrow-down">↓</div>
+          <div class="flow-box red" style="min-width:160px"><strong>3. S-Box</strong><br><span style="font-size:11px">8 adet S-box<br>48 bit → 32 bit<br>Doğrusal olmayan!</span></div>
+          <div class="flow-arrow-down">↓</div>
+          <div class="flow-box purple" style="min-width:160px"><strong>4. Permütasyon P</strong><br><span style="font-size:11px">32 bit → 32 bit<br>Difüzyon sağlar</span></div>
+          <div class="flow-arrow-down">↓</div>
+          <div class="flow-box green">f çıktısı (32 bit)</div>
+        </div>
+      </div>
+    </div>
+
+    <h3>S-Box Kullanımı</h3>
+    <div class="callout callout-red">
+      <strong>S-Box giriş:</strong> 6 bit. <strong>İlk ve son bit</strong> → satır (0-3). <strong>Orta 4 bit</strong> → sütun (0-15). Tablodan değer okunur → 4 bit çıktı. 8 adet S-box vardır. DES'in tek doğrusal olmayan elemanı.
+    </div>
+
+    <h3>Key Schedule — Round Anahtarı</h3>
+    <div class="steps">
+      <div class="step"><div class="step-num">1</div><div class="step-content">64-bit anahtar → <code>PC-1</code> ile 56 bite indir (8 parity biti atılır)</div></div>
+      <div class="step"><div class="step-num">2</div><div class="step-content">28+28 bit olarak C₀ ve D₀'a böl</div></div>
+      <div class="step"><div class="step-num">3</div><div class="step-content">Her roundda 1 veya 2 bit sola kaydır (round 1,2,9,16 → 1 bit; diğerleri → 2 bit)</div></div>
+      <div class="step"><div class="step-num">4</div><div class="step-content"><code>PC-2</code> ile 56 bitten 48-bit round anahtarı Kᵢ seç</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<!-- 3. AES -->
+<!-- ═══════════════════════════════════════════════════════ -->
+<div class="section s-green">
+  <div class="section-header">
+    <span class="section-num">03</span>
+    <span class="section-title">AES — 1 Round İşlemleri</span>
+    <span class="tag tag-exam">SINAV</span>
+  </div>
+  <div class="section-body">
+
+    <div class="callout callout-green">
+      <strong>AES özeti:</strong> 128-bit blok. 128/192/256-bit anahtar → 10/12/14 round. Feistel DEĞİL, tüm katmanlar terslenir. Byte-oriented çalışır.
+    </div>
+
+    <h3>4×4 State Matrisi</h3>
+    <p>128 bit = 16 byte → 4×4 matris olarak düzenlenir:</p>
+    <div class="state-matrix">
+      <div class="state-cell highlight">A₀</div><div class="state-cell highlight">A₄</div><div class="state-cell highlight">A₈</div><div class="state-cell highlight">A₁₂</div>
+      <div class="state-cell">A₁</div><div class="state-cell">A₅</div><div class="state-cell">A₉</div><div class="state-cell">A₁₃</div>
+      <div class="state-cell">A₂</div><div class="state-cell">A₆</div><div class="state-cell">A₁₀</div><div class="state-cell">A₁₄</div>
+      <div class="state-cell">A₃</div><div class="state-cell">A₇</div><div class="state-cell">A₁₁</div><div class="state-cell">A₁₅</div>
+    </div>
+
+    <div class="divider"></div>
+    <h3>1 Round — 4 Katman (Sırayla)</h3>
+
+    <div class="flow">
+      <div class="flow-row">
+        <div class="flow-box green">Plaintext / Önceki Round Çıktısı</div>
+      </div>
+      <div class="flow-arrow-down">↓</div>
+      <div class="flow-box blue" style="max-width:320px;text-align:left;padding:14px 18px">
+        <strong>① ByteSubstitution (SubBytes)</strong><br>
+        <span style="font-size:11px;color:var(--text2)">16 adet S-box. Her byte bağımsız dönüştürülür. Bijektif, tek doğrusal olmayan katman. Lookup tablosu ile yapılır.</span>
+      </div>
+      <div class="flow-arrow-down">↓</div>
+      <div class="flow-box yellow" style="max-width:320px;text-align:left;padding:14px 18px">
+        <strong>② ShiftRows</strong><br>
+        <span style="font-size:11px;color:var(--text2)">Satır 0: kaydırma yok | Satır 1: 1 sola | Satır 2: 2 sola | Satır 3: 3 sola. Byte düzeyinde permütasyon.</span>
+      </div>
+      <div class="flow-arrow-down">↓</div>
+      <div class="flow-box red" style="max-width:320px;text-align:left;padding:14px 18px">
+        <strong>③ MixColumns</strong><br>
+        <span style="font-size:11px;color:var(--text2)">Her sütun 4×4 matris ile çarpılır. GF(2⁸) alanında aritmetik. Son roundda yapılmaz! Difüzyon sağlar.</span>
+      </div>
+      <div class="flow-arrow-down">↓</div>
+      <div class="flow-box purple" style="max-width:320px;text-align:left;padding:14px 18px">
+        <strong>④ KeyAddition (AddRoundKey)</strong><br>
+        <span style="font-size:11px;color:var(--text2)">128-bit state ⊕ 128-bit round anahtarı. Bitwise XOR. Kendi tersi. Son roundda da yapılır.</span>
+      </div>
+      <div class="flow-arrow-down">↓</div>
+      <div class="flow-row">
+        <div class="flow-box green">Round Çıktısı → Sonraki Round'a</div>
+      </div>
+    </div>
+
+    <h3>ShiftRows Görsel</h3>
+    <div style="display:flex;gap:20px;align-items:center;flex-wrap:wrap;margin:12px 0">
+      <div>
+        <div style="font-size:11px;color:var(--text2);margin-bottom:6px;font-family:var(--mono)">ÖNCE</div>
+        <div class="state-matrix">
+          <div class="state-cell">b₀</div><div class="state-cell">b₄</div><div class="state-cell">b₈</div><div class="state-cell">b₁₂</div>
+          <div class="state-cell">b₁</div><div class="state-cell">b₅</div><div class="state-cell">b₉</div><div class="state-cell">b₁₃</div>
+          <div class="state-cell">b₂</div><div class="state-cell">b₆</div><div class="state-cell">b₁₀</div><div class="state-cell">b₁₄</div>
+          <div class="state-cell">b₃</div><div class="state-cell">b₇</div><div class="state-cell">b₁₁</div><div class="state-cell">b₁₅</div>
+        </div>
+      </div>
+      <div style="font-size:24px;color:var(--accent3)">→</div>
+      <div>
+        <div style="font-size:11px;color:var(--text2);margin-bottom:6px;font-family:var(--mono)">SONRA</div>
+        <div class="state-matrix">
+          <div class="state-cell">b₀</div><div class="state-cell">b₄</div><div class="state-cell">b₈</div><div class="state-cell">b₁₂</div>
+          <div class="state-cell highlight">b₅</div><div class="state-cell highlight">b₉</div><div class="state-cell highlight">b₁₃</div><div class="state-cell highlight">b₁</div>
+          <div class="state-cell" style="color:var(--accent4)">b₁₀</div><div class="state-cell" style="color:var(--accent4)">b₁₄</div><div class="state-cell" style="color:var(--accent4)">b₂</div><div class="state-cell" style="color:var(--accent4)">b₆</div>
+          <div class="state-cell" style="color:var(--accent5)">b₁₅</div><div class="state-cell" style="color:var(--accent5)">b₃</div><div class="state-cell" style="color:var(--accent5)">b₇</div><div class="state-cell" style="color:var(--accent5)">b₁₁</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="callout callout-yellow">
+      <strong>NOT:</strong> Son roundda (round nr) MixColumns yapılmaz. Bu sayede şifreleme ve çözme simetrik hale gelir.
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<!-- 4. RSA -->
+<!-- ═══════════════════════════════════════════════════════ -->
+<div class="section s-red">
+  <div class="section-header">
+    <span class="section-num">04</span>
+    <span class="section-title">RSA — Anahtar Üretimi, İmzalama, Örnek</span>
+    <span class="tag tag-exam">SINAV</span>
+  </div>
+  <div class="section-body">
+
+    <h3>Anahtar Üretimi — 6 Adım</h3>
+    <div class="steps">
+      <div class="step"><div class="step-num red">1</div><div class="step-content">İki büyük asal p ve q seç</div></div>
+      <div class="step"><div class="step-num red">2</div><div class="step-content"><code>n = p × q</code> hesapla (modül)</div></div>
+      <div class="step"><div class="step-num red">3</div><div class="step-content"><code>Φ(n) = (p−1) × (q−1)</code> hesapla</div></div>
+      <div class="step"><div class="step-num red">4</div><div class="step-content"><code>gcd(e, Φ(n)) = 1</code> olacak e seç → açık üs</div></div>
+      <div class="step"><div class="step-num red">5</div><div class="step-content"><code>d × e ≡ 1 mod Φ(n)</code> → d bul (Extended Euclidean ile)</div></div>
+      <div class="step"><div class="step-num red">6</div><div class="step-content">Açık anahtar: <code>(n, e)</code> · Özel anahtar: <code>d</code></div></div>
+    </div>
+
+    <div class="grid2">
+      <div class="card">
+        <div class="card-title">Şifreleme / İmza Doğrulama</div>
+        <div class="math">y = xᵉ mod n</div>
+      </div>
+      <div class="card">
+        <div class="card-title">Çözme / İmzalama</div>
+        <div class="math">x = yᵈ mod n</div>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+    <h3>RSA İmzalama Protokolü — Sözde Kod</h3>
+    <div class="pseudo"><span class="cm">// BOB: İmza Oluşturma</span>
+<span class="kw">INPUT</span>: mesaj x, özel anahtar d, modül n
+<span class="kw">1.</span> z = <span class="fn">hash</span>(x)          <span class="cm">// mesajın özetini al</span>
+<span class="kw">2.</span> s = z^d <span class="kw">mod</span> n        <span class="cm">// özel anahtar ile imzala</span>
+<span class="kw">3.</span> <span class="fn">gönder</span>(x, s)          <span class="cm">// mesaj + imza gönder</span>
+
+<span class="cm">// ALICE: Doğrulama</span>
+<span class="kw">INPUT</span>: (x, s), açık anahtar (n, e)
+<span class="kw">1.</span> z' = <span class="fn">hash</span>(x)         <span class="cm">// alınan mesajın özetini al</span>
+<span class="kw">2.</span> z  = s^e <span class="kw">mod</span> n        <span class="cm">// imzayı açık anahtarla aç</span>
+<span class="kw">3.</span> <span class="kw">IF</span> z == z' → <span class="str">GEÇERLİ</span>
+   <span class="kw">ELSE</span>      → <span class="str">GEÇERSİZ</span></div>
+
+    <div class="divider"></div>
+    <h3>📝 Örnek: p=7, q=13, mesaj x=65 (ASCII 'A')</h3>
+
+    <div class="steps">
+      <div class="step"><div class="step-num red">1</div><div class="step-content">p=7, q=13</div></div>
+      <div class="step"><div class="step-num red">2</div><div class="step-content">n = 7 × 13 = <strong>91</strong></div></div>
+      <div class="step"><div class="step-num red">3</div><div class="step-content">Φ(91) = (7−1)×(13−1) = 6×12 = <strong>72</strong></div></div>
+      <div class="step"><div class="step-num red">4</div><div class="step-content">gcd(e, 72) = 1 olacak e seç → <strong>e = 5</strong> (gcd(5,72)=1 ✓)</div></div>
+      <div class="step"><div class="step-num red">5</div><div class="step-content">d × 5 ≡ 1 mod 72 → d = ? → 5×29 = 145 = 2×72+1 → <strong>d = 29</strong></div></div>
+    </div>
+
+    <div class="callout callout-blue">
+      <strong>Açık anahtar:</strong> (n=91, e=5) &nbsp;|&nbsp; <strong>Özel anahtar:</strong> d=29
+    </div>
+
+    <h4>İmzalama: x = 65</h4>
+    <div class="math">s = 65⁵ mod 91</div>
+    <div class="steps">
+      <div class="step"><div class="step-num red">→</div><div class="step-content">65² = 4225 mod 91 → 4225 = 46×91 + 39 → <strong>39</strong></div></div>
+      <div class="step"><div class="step-num red">→</div><div class="step-content">39² = 1521 mod 91 → 1521 = 16×91 + 65 → <strong>65</strong> (bu 65⁴)</div></div>
+      <div class="step"><div class="step-num red">→</div><div class="step-content">65⁵ = 65⁴ × 65¹ = 65 × 65 mod 91 = 4225 mod 91 = <strong>39</strong></div></div>
+    </div>
+    <div class="answer-box">İmza: <strong>s = 39</strong></div>
+
+    <h4>Doğrulama: s = 39, e = 5</h4>
+    <div class="math">z = 39⁵ mod 91</div>
+    <div class="steps">
+      <div class="step"><div class="step-num red">→</div><div class="step-content">39² = 1521 mod 91 = 65</div></div>
+      <div class="step"><div class="step-num red">→</div><div class="step-content">65² = 4225 mod 91 = 39 (bu 39⁴)</div></div>
+      <div class="step"><div class="step-num red">→</div><div class="step-content">39⁵ = 39⁴ × 39 = 39 × 39 mod 91 = 1521 mod 91 = <strong>65</strong></div></div>
+    </div>
+    <div class="answer-box">Doğrulama: z = 65 = x = 65 → <strong>İMZA GEÇERLİ ✓</strong></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<!-- 5. FERMAT & MILLER-RABIN -->
+<!-- ═══════════════════════════════════════════════════════ -->
+<div class="section s-purple">
+  <div class="section-header">
+    <span class="section-num">05</span>
+    <span class="section-title">Asallık Testleri: Fermat & Miller-Rabin</span>
+    <span class="tag tag-exam">SINAV</span>
+  </div>
+  <div class="section-body">
+
+    <div class="grid2">
+      <div>
+        <h3>Fermat Asallık Testi</h3>
+        <div class="callout callout-purple">
+          <strong>Temel fikir:</strong> Eğer p asal ise, her a için<br>aᵖ⁻¹ ≡ 1 mod p
+        </div>
+        <div class="pseudo"><span class="kw">INPUT</span>: p' (aday), s (tekrar sayısı)
+<span class="kw">OUTPUT</span>: "bileşik" veya "muhtemelen asal"
+
+<span class="kw">FOR</span> i = 1 <span class="kw">TO</span> s:
+  a = <span class="fn">rastgele</span>({2,...,p'−2})
+  <span class="kw">IF</span> a^(p'−1) mod p' ≠ <span class="num">1</span>:
+    <span class="kw">RETURN</span> <span class="str">"KESİNLİKLE BİLEŞİK"</span>
+<span class="kw">RETURN</span> <span class="str">"MUHTEMELEN ASAL"</span></div>
+
+        <div class="callout callout-red">
+          <strong>Zayıflık:</strong> Carmichael sayıları (örn. 561) asal olmadığı hâlde her a için testi geçer!
+        </div>
+
+        <h4>📝 Örnek: p'=17, a=2 ve a=3</h4>
+        <div class="steps">
+          <div class="step"><div class="step-num purple">1</div><div class="step-content">a=2: 2¹⁶ mod 17 = 65536 mod 17<br>65536 = 3855×17 + 1 → <strong>1 ✓</strong></div></div>
+          <div class="step"><div class="step-num purple">2</div><div class="step-content">a=3: 3¹⁶ mod 17<br>3² = 9, 3⁴ = 81 mod 17 = 13, 3⁸ = 13² mod 17 = 169 mod 17 = 16, 3¹⁶ = 16² mod 17 = 256 mod 17 = <strong>1 ✓</strong></div></div>
+        </div>
+        <div class="answer-box">Her iki a için de 1 çıktı → <strong>17 muhtemelen asaldır</strong></div>
+      </div>
+
+      <div>
+        <h3>Miller-Rabin Testi</h3>
+        <div class="callout callout-blue">
+          <strong>Fermat'tan güçlü.</strong> p'−1 = 2ᵘ × r olarak yaz (r tek). Hem aʳ hem de kareleme zinciri kontrol edilir.
+        </div>
+        <div class="pseudo"><span class="kw">INPUT</span>: p', s
+<span class="kw">1.</span> p'−1 = 2^u × r yaz (r tek)
+<span class="kw">FOR</span> i = 1 <span class="kw">TO</span> s:
+  a = <span class="fn">rastgele</span>({2,...,p'−2})
+  z = a^r mod p'
+  <span class="kw">IF</span> z ≠ <span class="num">1</span> <span class="kw">AND</span> z ≠ p'−<span class="num">1</span>:
+    <span class="kw">FOR</span> j = 1 <span class="kw">TO</span> u−1:
+      z = z² mod p'
+      <span class="kw">IF</span> z == <span class="num">1</span>: <span class="kw">RETURN</span> <span class="str">"BİLEŞİK"</span>
+      <span class="kw">IF</span> z == p'−<span class="num">1</span>: <span class="kw">BREAK</span>
+    <span class="kw">IF</span> z ≠ p'−<span class="num">1</span>: <span class="kw">RETURN</span> <span class="str">"BİLEŞİK"</span>
+<span class="kw">RETURN</span> <span class="str">"MUHTEMELEN ASAL"</span></div>
+
+        <h4>📝 Örnek: p'=17, a=3</h4>
+        <div class="steps">
+          <div class="step"><div class="step-num purple">1</div><div class="step-content">p'−1 = 16 = 2⁴ × 1 → <strong>u=4, r=1</strong></div></div>
+          <div class="step"><div class="step-num purple">2</div><div class="step-content">z = 3¹ mod 17 = <strong>3</strong> (ne 1 ne 16 → devam)</div></div>
+          <div class="step"><div class="step-num purple">3</div><div class="step-content">j=1: z = 3² mod 17 = 9 mod 17 = <strong>9</strong> (ne 1 ne 16)</div></div>
+          <div class="step"><div class="step-num purple">4</div><div class="step-content">j=2: z = 9² mod 17 = 81 mod 17 = <strong>13</strong> (ne 1 ne 16)</div></div>
+          <div class="step"><div class="step-num purple">5</div><div class="step-content">j=3: z = 13² mod 17 = 169 mod 17 = <strong>16 = p'−1 ✓</strong> → BREAK</div></div>
+        </div>
+        <div class="answer-box">z = p'−1 bulundu → <strong>17 muhtemelen asaldır ✓</strong></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<!-- 6. HASH GÜVENLİK ÖZELLİKLERİ -->
+<!-- ═══════════════════════════════════════════════════════ -->
+<div class="section s-yellow">
+  <div class="section-header">
+    <span class="section-num">06</span>
+    <span class="section-title">Hash Fonksiyonları — Güvenlik Özellikleri & Avantajlar</span>
+    <span class="tag tag-exam">SINAV</span>
+  </div>
+  <div class="section-body">
+
+    <h3>3 Temel Güvenlik Özelliği</h3>
+    <div class="grid3">
+      <div class="card">
+        <div class="card-title" style="color:var(--accent)">① Preimage Resistance</div>
+        <p style="margin:8px 0">h(x) = z verildiğinde x'i bulmak imkânsız.</p>
+        <div class="flow" style="margin:10px 0">
+          <div class="flow-box" style="font-size:11px">x = ???</div>
+          <div class="flow-arrow-down">↓ h( )</div>
+          <div class="flow-box green" style="font-size:11px">z (biliniyor)</div>
+        </div>
+        <p style="font-size:11px;color:var(--text2)">Tek yönlülük. Hash terslenemez.</p>
+      </div>
+      <div class="card">
+        <div class="card-title" style="color:var(--accent2)">② 2nd Preimage Resistance</div>
+        <p style="margin:8px 0">x₁ biliniyorken h(x₁)=h(x₂) sağlayan x₂ bulunamaz.</p>
+        <div class="flow" style="margin:10px 0">
+          <div class="flow-box yellow" style="font-size:11px">x₁ (biliniyor)</div>
+          <div class="flow-arrow-down">↓ h( )</div>
+          <div class="flow-box" style="font-size:11px">z → x₂ = ???</div>
+        </div>
+        <p style="font-size:11px;color:var(--text2)">Var olan mesajın taklidi engellenmiş.</p>
+      </div>
+      <div class="card">
+        <div class="card-title" style="color:var(--accent4)">③ Collision Resistance</div>
+        <p style="margin:8px 0">h(x₁)=h(x₂) olan herhangi iki farklı mesaj bulunamaz.</p>
+        <div class="flow" style="margin:10px 0">
+          <div class="flow-box red" style="font-size:11px">x₁ ≠ x₂ = ???</div>
+          <div class="flow-arrow-down">↓ h( )</div>
+          <div class="flow-box" style="font-size:11px">z₁ = z₂ imkânsız</div>
+        </div>
+        <p style="font-size:11px;color:var(--text2)">En güçlü özellik. En zor sağlanır.</p>
+      </div>
+    </div>
+
+    <div class="callout callout-red">
+      <strong>Doğum günü paradoksu:</strong> n-bitlik hash için yaklaşık 2^(n/2) denemede çarpışma bulunabilir. Bu yüzden hash çıktısı min 160 bit olmalı. SHA-256 önerilir.
+    </div>
+
+    <div class="divider"></div>
+    <h3>Hash ile İmzalamanın Avantajları (Direkt İmzaya Göre)</h3>
+    <div class="flow">
+      <div style="display:flex;gap:30px;flex-wrap:wrap;justify-content:center;margin:10px 0">
+        <div style="display:flex;flex-direction:column;align-items:center;gap:6px;min-width:200px">
+          <div style="font-size:12px;color:var(--text2);margin-bottom:4px;font-family:var(--mono)">DİREKT İMZA (KÖTÜ)</div>
+          <div class="flow-box red" style="min-width:180px">1 GB mesaj</div>
+          <div class="flow-arrow-down">↓ RSA imzala</div>
+          <div class="flow-box red" style="min-width:180px">1 GB imza (imkânsız!)</div>
+        </div>
+        <div style="font-size:28px;color:var(--text2);align-self:center">VS</div>
+        <div style="display:flex;flex-direction:column;align-items:center;gap:6px;min-width:200px">
+          <div style="font-size:12px;color:var(--text2);margin-bottom:4px;font-family:var(--mono)">HASH İLE İMZA (İYİ)</div>
+          <div class="flow-box green" style="min-width:180px">1 GB mesaj</div>
+          <div class="flow-arrow-down">↓ hash al</div>
+          <div class="flow-box green" style="min-width:180px">256-bit özet</div>
+          <div class="flow-arrow-down">↓ RSA imzala</div>
+          <div class="flow-box green" style="min-width:180px">256-bit imza ✓</div>
+        </div>
+      </div>
+    </div>
+    <ul style="margin-top:10px">
+      <li><strong>Hız:</strong> Hash çok hızlı, RSA yavaş. Sadece küçük özeti imzalamak yeterli.</li>
+      <li><strong>Boyut:</strong> İmza sabit boyutlu. Mesaj ne kadar büyük olursa olsun.</li>
+      <li><strong>Güvenlik:</strong> Hash tek yönlü olduğundan mesaj, imzadan üretilemez.</li>
+      <li><strong>Bütünlük:</strong> Mesajdaki tek bir bit değişse hash tamamen farklı olur.</li>
+    </ul>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<!-- 7. KECCAK (SHA-3) -->
+<!-- ═══════════════════════════════════════════════════════ -->
+<div class="section s-blue">
+  <div class="section-header">
+    <span class="section-num">07</span>
+    <span class="section-title">Keccak — SHA-3 Algoritması</span>
+    <span class="tag tag-exam">SINAV</span>
+  </div>
+  <div class="section-body">
+
+    <div class="callout callout-blue">
+      <strong>Keccak nedir?</strong> SHA-3 standardının temeli. MD5/SHA-1/SHA-2 ailesinden tamamen bağımsız tasarım. Sünger yapısı (Sponge Construction) kullanır. İç durum: 5×5×64 = <strong>1600 bit</strong>.
+    </div>
+
+    <h3>Sponge (Sünger) Yapısı — İki Aşama</h3>
+    <div class="flow">
+      <div style="display:flex;gap:20px;flex-wrap:wrap;justify-content:center;width:100%">
+        <div style="display:flex;flex-direction:column;align-items:center;gap:6px;flex:1;min-width:220px">
+          <div style="font-size:12px;color:var(--accent);font-family:var(--mono);font-weight:700;margin-bottom:6px">ABSORB AŞAMASI</div>
+          <div class="flow-box" style="min-width:200px">Mesaj bloğu M₀</div>
+          <div class="flow-arrow-down">↓ ⊕ (XOR ile state'e ekle)</div>
+          <div class="flow-box blue" style="min-width:200px">Keccak-f permütasyonu</div>
+          <div class="flow-arrow-down">↓</div>
+          <div class="flow-box" style="min-width:200px">Mesaj bloğu M₁</div>
+          <div class="flow-arrow-down">↓ ⊕</div>
+          <div class="flow-box blue" style="min-width:200px">Keccak-f permütasyonu</div>
+          <div class="flow-arrow-down">↓ ... tüm bloklar bitti</div>
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:center;gap:6px;flex:1;min-width:220px">
+          <div style="font-size:12px;color:var(--accent3);font-family:var(--mono);font-weight:700;margin-bottom:6px">SQUEEZE AŞAMASI</div>
+          <div class="flow-box green" style="min-width:200px">State'ten çıktı al</div>
+          <div class="flow-arrow-down">↓ yeterli bit yoksa</div>
+          <div class="flow-box blue" style="min-width:200px">Keccak-f permütasyonu</div>
+          <div class="flow-arrow-down">↓</div>
+          <div class="flow-box green" style="min-width:200px">Daha fazla çıktı al</div>
+          <div class="flow-arrow-down">↓</div>
+          <div class="flow-box green" style="min-width:200px">Hash çıktısı ✓</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+    <h3>Keccak-f Permütasyonu — 5 Adım (Her Round)</h3>
+
+    <div class="flow">
+      <div class="flow-box blue" style="max-width:500px;width:100%;text-align:left;padding:14px 18px">
+        <strong>θ (Theta)</strong><br>
+        <span style="font-size:11px;color:var(--text2)">Her bite komşu sütunlardan XOR karıştırması yapılır. Difüzyon sağlar.</span>
+      </div>
+      <div class="flow-arrow-down">↓</div>
+      <div class="flow-box yellow" style="max-width:500px;width:100%;text-align:left;padding:14px 18px">
+        <strong>ρ (Rho)</strong><br>
+        <span style="font-size:11px;color:var(--text2)">Her lane (64-bit kelime) belirli miktarda döndürülür (rotation). Bit pozisyonlarını karıştırır.</span>
+      </div>
+      <div class="flow-arrow-down">↓</div>
+      <div class="flow-box green" style="max-width:500px;width:100%;text-align:left;padding:14px 18px">
+        <strong>π (Pi)</strong><br>
+        <span style="font-size:11px;color:var(--text2)">Lane'lerin matristeki pozisyonları yeniden düzenlenir. Transpoze benzeri işlem.</span>
+      </div>
+      <div class="flow-arrow-down">↓</div>
+      <div class="flow-box red" style="max-width:500px;width:100%;text-align:left;padding:14px 18px">
+        <strong>χ (Chi)</strong><br>
+        <span style="font-size:11px;color:var(--text2)">Tek doğrusal olmayan adım. Her bit, aynı satırdaki komşuların AND+NOT kombinasyonu ile XOR'lanır.</span>
+      </div>
+      <div class="flow-arrow-down">↓</div>
+      <div class="flow-box purple" style="max-width:500px;width:100%;text-align:left;padding:14px 18px">
+        <strong>ι (Iota)</strong><br>
+        <span style="font-size:11px;color:var(--text2)">Sabit bir round sabiti XOR'lanır. Her round farklı sabit. Simetriyi kırar.</span>
+      </div>
+      <div class="flow-arrow-down">↓</div>
+      <div class="flow-box blue" style="max-width:500px">24 round tekrar (Keccak-f[1600])</div>
+    </div>
+
+    <div class="callout callout-green">
+      <strong>SHA-3 Çıktı Boyutları:</strong> SHA3-224 (224 bit), SHA3-256 (256 bit), SHA3-384 (384 bit), SHA3-512 (512 bit). Sünger sayesinde istenen uzunlukta çıktı üretilebilir.
+    </div>
+
+    <h3>SHA-2'den Neden Farklı?</h3>
+    <table>
+      <tr><th>Özellik</th><th>SHA-2</th><th>Keccak/SHA-3</th></tr>
+      <tr><td>Tasarım</td><td>Merkle-Damgård</td><td>Sponge</td></tr>
+      <tr><td>İç durum</td><td>256/512 bit</td><td>1600 bit</td></tr>
+      <tr><td>Saldırı direnci</td><td>SHA-1 ile aynı aile</td><td>Tamamen bağımsız</td></tr>
+      <tr><td>Esneklik</td><td>Sabit çıktı</td><td>Değişken çıktı (SHAKE)</td></tr>
+    </table>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<!-- 8. DİFFİE-HELLMAN -->
+<!-- ═══════════════════════════════════════════════════════ -->
+<div class="section s-green">
+  <div class="section-header">
+    <span class="section-num">08</span>
+    <span class="section-title">Diffie-Hellman Anahtar Değişimi</span>
+    <span class="tag tag-exam">SINAV</span>
+  </div>
+  <div class="section-body">
+
+    <div class="callout callout-green">
+      <strong>Temel fikir:</strong> İki taraf güvensiz kanalda bile ortak gizli anahtar türetir. Güvenlik ayrık logaritma probleminin zorluğuna dayanır.
+    </div>
+
+    <h3>Protokol Adımları</h3>
+    <div style="display:flex;gap:20px;flex-wrap:wrap;margin:14px 0">
+      <div style="flex:1;min-width:220px">
+        <div class="card">
+          <div class="card-title" style="color:var(--accent3)">ALICE</div>
+          <div class="steps">
+            <div class="step"><div class="step-num green">1</div><div class="step-content">Gizli <code>a</code> seç (random)</div></div>
+            <div class="step"><div class="step-num green">2</div><div class="step-content">A = αᵃ mod p hesapla</div></div>
+            <div class="step"><div class="step-num green">3</div><div class="step-content">A'yı Bob'a gönder</div></div>
+            <div class="step"><div class="step-num green">4</div><div class="step-content">k = Bᵃ mod p hesapla</div></div>
+          </div>
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;justify-content:center;align-items:center;gap:10px;padding:10px">
+        <div style="font-size:12px;color:var(--text2);font-family:var(--mono)">Ortak: α, p</div>
+        <div style="color:var(--accent3);font-size:20px">A →</div>
+        <div style="color:var(--accent3);font-size:20px">← B</div>
+      </div>
+      <div style="flex:1;min-width:220px">
+        <div class="card">
+          <div class="card-title" style="color:var(--accent3)">BOB</div>
+          <div class="steps">
+            <div class="step"><div class="step-num green">1</div><div class="step-content">Gizli <code>b</code> seç (random)</div></div>
+            <div class="step"><div class="step-num green">2</div><div class="step-content">B = αᵇ mod p hesapla</div></div>
+            <div class="step"><div class="step-num green">3</div><div class="step-content">B'yi Alice'e gönder</div></div>
+            <div class="step"><div class="step-num green">4</div><div class="step-content">k = Aᵇ mod p hesapla</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="answer-box">
+      Neden eşit? Alice: Bᵃ = (αᵇ)ᵃ = αᵃᵇ | Bob: Aᵇ = (αᵃ)ᵇ = αᵃᵇ → <strong>k = αᵃᵇ mod p ✓</strong>
+    </div>
+
+    <h3>📝 Sayısal Örnek: p=29, α=2</h3>
+    <div class="grid2">
+      <div class="card">
+        <div class="card-title">Alice: a=5</div>
+        <div class="math">A = 2⁵ mod 29 = 32 mod 29 = 3
+k = 7⁵ mod 29 = 16807 mod 29 = 16</div>
+      </div>
+      <div class="card">
+        <div class="card-title">Bob: b=12</div>
+        <div class="math">B = 2¹² mod 29 = 4096 mod 29 = 7
+k = 3¹² mod 29 = 531441 mod 29 = 16</div>
+      </div>
+    </div>
+    <div class="answer-box">Ortak anahtar: <strong>k = 16</strong> ✓</div>
+
+    <div class="callout callout-red">
+      <strong>Zayıflık:</strong> MitM (Adam Ortada) saldırısına karşı korumasız. Çözüm: Sertifikalar ile açık anahtarları doğrula.
+    </div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<div style="text-align:center;padding:30px;color:var(--text2);font-family:var(--mono);font-size:11px;border-top:1px solid var(--border);margin-top:20px">
+  COM/BLM 426 · Bilgi Güvenliği · Final Çalışma Notları · Based on Paar & Pelzl "Understanding Cryptography"
+</div>
+
+</div>
+</body>
+</html>
